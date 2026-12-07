@@ -1,0 +1,21 @@
+{
+  "permission": {
+    "bash": {
+      "cd *": "allow",
+      "find *": "allow",
+      "head *": "allow",
+      "cat *": "allow",
+      "quarto render *": "allow",
+      "tail *": "allow"
+    },
+    "read": {
+      "*.qmd": "allow"
+    },
+    "webfetch": {
+      "https://typst.app/*": "allow"
+    },
+    "edit": {
+      "*.qmd": "allow"
+    }
+  }
+}

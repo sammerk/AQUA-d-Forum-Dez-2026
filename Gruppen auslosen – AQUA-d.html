@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gruppen auslosen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sachlich, universitär, ruhig – ein Werkzeug für die Abteilungssitzung
+   IDEA: Lostrommel / Sitzungsplan – Personen werden auf Gruppenkarten verteilt
+   PICTURE: das Ergebnis selbst – Gruppenkarten mit Statusfarben und Mischbalken
+   COLOUR and TYPE: Uni-Tübingen-Rot #A51E37, Gold #B4A069, Anthrazit #32414B; Source Sans 3
+   LAYOUT: rotes Kopfband, links Einstellungen + Personen, rechts Ergebnis; unter 900px gestapelt */
+:root{color-scheme:light dark;
+ --rot:#A51E37;--gold:#B4A069;--anth:#32414B;
+ --bg:light-dark(#f4f2ee,#161b20);--card:light-dark(#ffffff,#222a31);--ink:light-dark(#1f2a32,#eef0f1);
+ --mute:light-dark(#5d6870,#a7b1b8);--line:light-dark(#e1ddd5,#334049);--soft:light-dark(#f8f6f2,#1c2329);
+ --c-prof:#A51E37;--c-mb:#B4A069;--c-stud:light-dark(#32414B,#8fa1ae)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+header{background:var(--rot);color:#fff;padding:22px calc(max(0px,(100% - 1400px)/2) + max(4vw,16px)) 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;border-bottom:6px solid var(--gold)}
+header h1{margin:0;font-size:clamp(26px,3.4vw,38px);line-height:1.05;font-weight:700;text-wrap:balance}
+header p{margin:4px 0 0;opacity:.88;font-size:16px}
+.wrap{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;padding:20px max(4vw,16px) 40px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.row{grid-template-columns:28px minmax(0,1fr) 116px 36px}.add{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.panel+.panel{margin-top:16px}
+h2{margin:0 0 12px;font-size:20px;line-height:1.2}
+label.l{display:block;font-weight:600;margin:14px 0 6px;font-size:15px}
+h2+label.l{margin-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:var(--soft);color:var(--ink);padding:10px 8px;font:inherit;min-height:44px;cursor:pointer;line-height:1.2}
+.seg button small{display:block;color:var(--mute);font-size:13px}
+.seg button[aria-pressed=true]{background:var(--anth);color:#fff}
+.seg button[aria-pressed=true] small{color:#dfe5e9}
+.step{display:flex;align-items:center;gap:8px}
+.step button{width:44px;height:44px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:6px;font-size:22px;cursor:pointer}
+.step output{font-size:28px;font-weight:700;width:52px;text-align:center}
+.hint{color:var(--mute);font-size:14px;margin:8px 0 0}
+.sum{margin-top:16px;padding:12px;background:var(--soft);border-left:4px solid var(--gold);border-radius:0 6px 6px 0;font-size:15px}
+.sum b{font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+.btn.pri{background:var(--rot);border-color:var(--rot);color:#fff}
+.btn.pri:hover{background:#8c1a2f}
+.btn.big{width:100%;font-size:18px;min-height:52px;margin-top:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+.add{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:8px}
+.add .full{grid-column:1/-1}
+.counts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 4px;font-size:14px;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline}
+.d-prof{background:var(--c-prof)}.d-mb{background:var(--c-mb)}.d-stud{background:var(--c-stud)}
+.plist{max-height:560px;overflow-y:auto;margin-top:8px;border-top:1px solid var(--line)}
+.plist h3{position:sticky;top:0;background:var(--card);margin:0;padding:10px 0 6px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:1}
+.plist h3 button{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;cursor:pointer;text-decoration:underline;padding:6px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) 150px 36px;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.row.off .nm{opacity:.45;text-decoration:line-through}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--rot)}
+.nm{line-height:1.25;overflow-wrap:anywhere}
+.nm small{display:block;color:var(--mute);font-size:13px}
+.row select{min-height:36px;padding:4px 6px;font-size:14px}
+.x{width:36px;height:36px;border:0;background:none;color:var(--mute);font-size:22px;cursor:pointer;border-radius:6px}
+.x:hover{background:var(--soft);color:var(--rot)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools .btn{font-size:14px;min-height:40px;padding:0 12px;font-weight:600}
+.res-head{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.res-head h2{margin:0}
+.res-head .tools{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;animation:pop .35s ease both}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.g{animation:none}}
+.g-h{display:flex;justify-content:space-between;align-items:baseline;padding:10px 14px 8px;background:var(--anth);color:#fff}
+.g-h b{font-size:19px}
+.g-h span{font-size:14px;opacity:.85}
+.mix{display:flex;height:6px}
+.mix i{display:block}
+.g ul{list-style:none;margin:0;padding:8px 14px 12px}
+.g li{padding:5px 0;border-bottom:1px dashed var(--line);line-height:1.25;display:flex;gap:6px;align-items:baseline}
+.g li:last-child{border-bottom:0}
+.g li .dot{flex:none;transform:translateY(-1px)}
+.tag{margin:0 14px 12px;font-size:13px;color:var(--mute)}
+.empty{border:2px dashed var(--line);border-radius:6px;padding:48px 20px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:4px}
+.note{margin:0 0 14px;padding:10px 12px;border-radius:6px;background:light-dark(#f6eee0,#2b2a22);border-left:4px solid var(--gold);font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--anth);color:#fff;padding:10px 16px;border-radius:6px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.toast.on{opacity:1}
+body.present header,body.present .side{display:none}
+body.present .wrap{grid-template-columns:minmax(0,1fr);max-width:none}
+body.present .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+body.present .g li{font-size:20px}
+body.present .g-h b{font-size:24px}
+footer{padding:0 max(4vw,16px) 30px;color:var(--mute);font-size:13px;max-width:1400px;margin:0 auto}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1>Gruppenarbeit auslosen</h1>
+  <p>Forschungs- und Nachwuchskolleg AQUA-d · Universität Tübingen</p>
+ </div>
+</header>
+
+<div class="wrap">
+ <div class="side">
+  <section class="panel" aria-labelledby="h-set">
+   <h2 id="h-set">Einstellungen</h2>
+   <div class="seg" role="group" aria-label="Statusgruppen in den Gruppen">
+    <button type="button" id="m-het" aria-pressed="true">Heterogen</button>
+    <button type="button" id="m-hom" aria-pressed="false">Homogen</button>
+   </div>
+
+   <label class="l" id="l-size">Zielgruppengröße</label>
+   <div class="step" role="group" aria-labelledby="l-size">
+    <button type="button" id="sMinus" aria-label="Gruppengröße verringern">−</button>
+    <output id="size" aria-live="polite">4</output>
+    <button type="button" id="sPlus" aria-label="Gruppengröße erhöhen">+</button>
+    <span class="hint" style="margin:0">Personen pro Gruppe</span>
+   </div>
+
+   <label class="l" id="l-rest">Wenn es nicht aufgeht</label>
+   <div class="seg" role="group" aria-labelledby="l-rest">
+    <button type="button" id="r-gross" aria-pressed="true">Etwas größer</button>
+    <button type="button" id="r-klein" aria-pressed="false">Etwas kleiner</button>
+   </div>
+
+   <div class="sum" id="sum" aria-live="polite"></div>
+   <button type="button" class="btn pri big" id="draw">Gruppen auslosen</button>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ppl">
+   <h2 id="h-ppl">Auszulosende Personen</h2>
+   <form id="addForm" class="add" autocomplete="off">
+    <input type="text" id="addName" placeholder="Name hinzufügen" aria-label="Name">
+    <select id="addStatus" aria-label="Statusgruppe">
+     <option value="prof">PostDocs</option>
+     <option value="mb" selected>Doktorand*innen</option>
+    </select>
+    <button type="submit" class="btn full">Hinzufügen</button>
+   </form>
+   <details style="margin-top:10px">
+    <summary style="cursor:pointer;font-size:15px;color:var(--mute)">Mehrere Namen auf einmal einfügen</summary>
+    <textarea id="bulk" rows="4" style="margin-top:8px" placeholder="Ein Name pro Zeile – bekommt die oben gewählte Statusgruppe"></textarea>
+    <button type="button" class="btn" id="bulkAdd" style="margin-top:8px">Alle hinzufügen</button>
+   </details>
+   <div class="counts" id="counts"></div>
+   <input type="text" id="filter" placeholder="Liste durchsuchen" aria-label="Liste durchsuchen" style="margin-top:6px">
+   <div class="plist" id="plist"></div>
+   <div class="tools">
+    <button type="button" class="btn" id="allOn">Alle aktivieren</button>
+    <button type="button" class="btn" id="reset">Standardliste wiederherstellen</button>
+   </div>
+   <p class="hint">Häkchen entfernen = diesmal nicht dabei. × = aus der Liste löschen. Die Liste wird in diesem Browser gespeichert.</p>
+  </section>
+ </div>
+
+ <main>
+  <section aria-labelledby="h-res">
+   <div class="res-head">
+    <h2 id="h-res">Ergebnis</h2>
+    <div class="tools">
+     <button type="button" class="btn" id="again">Neu auslosen</button>
+     <button type="button" class="btn" id="undo" disabled>Vorherige</button>
+     <button type="button" class="btn" id="copy">Als Text kopieren</button>
+     <button type="button" class="btn" id="present">Großansicht</button>
+    </div>
+   </div>
+   <div id="note"></div>
+   <div id="out"><div class="empty"><b>Noch keine Gruppen ausgelost</b>Einstellungen wählen und auf „Gruppen auslosen“ klicken.</div></div>
+  </section>
+ </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const LABEL={prof:'PostDocs',mb:'Doktorand*innen'};
+const LONG={prof:'PostDocs',mb:'Doktorand*innen'};
+const ORDER=['prof','mb'];
+const P=(name,status,role,active=true)=>({name,status,role,active});
+const DEFAULTS=[
+ P('Samuel Merk','prof',''),
+ P('Max Bauer','prof',''),
+ P('Martin Fifka','prof',''),
+ P('Florian Kühlwein','prof',''),
+ P('Erika Lunowa','prof',''),
+ P('Caroline Marx','prof',''),
+ P('Marc Philipp Janson','prof',''),
+ P('Nadine Anskeit','prof',''),
+ P('Liene Brandhuber','mb',''),
+ P('Dana Deeva','mb',''),
+ P('Nicolas Feth','mb',''),
+ P('Annette Kufner','mb',''),
+ P('Valerie Leister','mb',''),
+ P('Florian Öttl','mb',''),
+ P('Julian Polly','mb',''),
+ P('Lena Zimmermann','mb','')
+];
+const KEY='gruppenlos-aquad-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let uid=1;
+const withIds=list=>list.map(p=>({...p,id:uid++}));
+let st={people:withIds(DEFAULTS),mode:'het',size:4,rest:'gross'};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.people)){st={...st,...s,people:withIds(s.people)}}}catch(e){}
+let result=null,prev=null,filterTxt='';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({...st,people:st.people.map(({id,...r})=>r)}))}catch(e){}};
+
+const rnd=n=>{if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}return Math.floor(Math.random()*n)};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const gCount=(n,k)=>n===0?0:Math.max(1,st.rest==='gross'?Math.floor(n/k):Math.ceil(n/k));
+const active=()=>st.people.filter(p=>p.active);
+
+function hetero(ppl,k){
+ const g=gCount(ppl.length,k),groups=Array.from({length:g},()=>[]);
+ for(const s of ORDER){
+  for(const p of shuffle(ppl.filter(x=>x.status===s))){
+   const min=Math.min(...groups.map(x=>x.length));
+   let cand=groups.filter(x=>x.length===min);
+   const cnt=x=>x.filter(y=>y.status===s).length;
+   const m2=Math.min(...cand.map(cnt));cand=cand.filter(x=>cnt(x)===m2);
+   cand[rnd(cand.length)].push(p);
+  }
+ }
+ return {groups:groups.map(shuffle),notes:[]};
+}
+function homo(ppl,k){
+ const groups=[],notes=[],minSize=Math.max(2,Math.ceil(k/2));let carry=[];
+ for(const s of ORDER){
+  const pool=carry.concat(shuffle(ppl.filter(x=>x.status===s)));carry=[];
+  if(!pool.length)continue;
+  if(pool.length<minSize){
+   if(s!==ORDER[ORDER.length-1]){carry=pool;notes.push(`${LONG[s]}: zu wenige für eine eigene Gruppe – mit der nächsten Statusgruppe zusammengelegt.`);continue}
+   if(groups.length){pool.forEach(p=>{const min=Math.min(...groups.map(x=>x.length));const c=groups.filter(x=>x.length===min);c[rnd(c.length)].push(p)});notes.push(`${LONG[s]}: zu wenige für eine eigene Gruppe – auf bestehende Gruppen verteilt.`);continue}
+  }
+  const g=gCount(pool.length,k),part=Array.from({length:g},()=>[]);
+  pool.forEach((p,i)=>part[i%g].push(p));
+  groups.push(...part);
+ }
+ return {groups:groups.map(shuffle),notes};
+}
+function draw(){
+ const ppl=active();
+ if(ppl.length<2){toast('Mindestens zwei aktive Personen nötig');return}
+ if(result)prev=result;
+ result=(st.mode==='het'?hetero:homo)(ppl,st.size);
+ result.mode=st.mode;
+ renderResult();$('undo').disabled=!prev;
+}
+
+function renderResult(){
+ const out=$('out'),note=$('note');
+ if(!result){return}
+ note.innerHTML=result.notes.length?`<p class="note">${result.notes.map(esc).join('<br>')}</p>`:'';
+ out.innerHTML=`<div class="grid">${result.groups.map((g,i)=>{
+  const c=ORDER.map(s=>[s,g.filter(p=>p.status===s).length]);
+  const mixed=c.filter(x=>x[1]).length>1;
+  return `<article class="g" style="animation-delay:${i*45}ms">
+   <div class="g-h"><b>Gruppe ${i+1}</b><span>${g.length} Pers.</span></div>
+   <div class="mix" aria-hidden="true">${c.filter(x=>x[1]).map(([s,n])=>`<i class="d-${s}" style="width:${n/g.length*100}%"></i>`).join('')}</div>
+   <ul>${g.map(p=>`<li><span class="dot d-${p.status}" title="${LABEL[p.status]}"></span><span>${esc(p.name)}</span></li>`).join('')}</ul>
+   <p class="tag">${c.filter(x=>x[1]).map(([s,n])=>`${n} ${LABEL[s]}`).join(' · ')}${result.mode==='hom'&&mixed?' – gemischt':''}</p>
+  </article>`}).join('')}</div>`;
+}
+
+function renderSettings(){
+ $('m-het').setAttribute('aria-pressed',st.mode==='het');$('m-hom').setAttribute('aria-pressed',st.mode==='hom');
+ $('r-gross').setAttribute('aria-pressed',st.rest==='gross');$('r-klein').setAttribute('aria-pressed',st.rest==='klein');
+ $('size').textContent=st.size;
+ const ppl=active(),n=ppl.length;
+ let gs=[];
+ if(n>=2){gs=(st.mode==='het'?[gCount(n,st.size)]:null)}
+ let txt;
+ if(n<2)txt='Mindestens zwei aktive Personen nötig.';
+ else if(st.mode==='het'){const g=gs[0],lo=Math.floor(n/g),hi=Math.ceil(n/g);txt=`<b>${n} Personen → ${g} ${g===1?'Gruppe':'Gruppen'}</b><br>à ${lo===hi?lo:lo+'–'+hi} Personen`}
+ else{const r=homo(ppl,st.size).groups;const sz=r.map(x=>x.length);txt=`<b>${n} Personen → ${r.length} ${r.length===1?'Gruppe':'Gruppen'}</b><br>à ${Math.min(...sz)===Math.max(...sz)?sz[0]:Math.min(...sz)+'–'+Math.max(...sz)} Personen`}
+ $('sum').innerHTML=txt;
+}
+
+function renderPeople(){
+ const f=filterTxt.toLowerCase();
+ const cnt=s=>st.people.filter(p=>p.status===s&&p.active).length;
+ $('counts').innerHTML=ORDER.map(s=>`<span><span class="dot d-${s}"></span>${cnt(s)} ${LABEL[s]}</span>`).join('')+`<span>· ${active().length} von ${st.people.length} aktiv</span>`;
+ const sur=n=>{const w=n.trim().split(/\s+/);return (w[w.length-1]+' '+w.slice(0,-1).join(' ')).toLowerCase()};
+ const list=st.people.filter(p=>!f||p.name.toLowerCase().includes(f)||(p.role||'').toLowerCase().includes(f)).sort((x,y)=>sur(x.name).localeCompare(sur(y.name),'de'));
+ $('plist').innerHTML=list.map(p=>`<div class="row${p.active?'':' off'}">
+   <input type="checkbox" data-act="${p.id}" ${p.active?'checked':''} aria-label="${esc(p.name)} dabei">
+   <span class="nm"><span class="dot d-${p.status}"></span>${esc(p.name)}</span>
+   <select data-st="${p.id}" aria-label="Statusgruppe von ${esc(p.name)}">${ORDER.map(o=>`<option value="${o}"${o===p.status?' selected':''}>${LABEL[o]}</option>`).join('')}</select>
+   <button type="button" class="x" data-del="${p.id}" aria-label="${esc(p.name)} entfernen">×</button>
+  </div>`).join('')||'<p class="hint">Keine Treffer.</p>';
+}
+const renderAll=()=>{renderPeople();renderSettings();save()};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const byId=id=>st.people.find(p=>p.id===+id);
+function addPerson(name,status){name=name.trim();if(!name)return false;st.people.push({id:uid++,name,status,role:'',active:true});return true}
+
+$('m-het').onclick=()=>{st.mode='het';renderAll()};
+$('m-hom').onclick=()=>{st.mode='hom';renderAll()};
+$('r-gross').onclick=()=>{st.rest='gross';renderAll()};
+$('r-klein').onclick=()=>{st.rest='klein';renderAll()};
+$('sMinus').onclick=()=>{st.size=Math.max(2,st.size-1);renderAll()};
+$('sPlus').onclick=()=>{st.size=Math.min(20,st.size+1);renderAll()};
+$('draw').onclick=()=>{draw();if(innerWidth<=900)$('h-res').scrollIntoView({behavior:'smooth'})};
+$('again').onclick=draw;
+$('undo').onclick=()=>{if(prev){result=prev;prev=null;renderResult();$('undo').disabled=true}};
+$('addForm').addEventListener('submit',e=>{e.preventDefault();if(addPerson($('addName').value,$('addStatus').value)){toast($('addName').value.trim()+' hinzugefügt');$('addName').value='';renderAll()}$('addName').focus()});
+$('bulkAdd').onclick=()=>{const n=$('bulk').value.split('\n').filter(l=>addPerson(l,$('addStatus').value)).length;$('bulk').value='';if(n){toast(n+' Personen hinzugefügt');renderAll()}};
+$('filter').addEventListener('input',e=>{filterTxt=e.target.value;renderPeople()});
+$('plist').addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.act){byId(t.dataset.act).active=t.checked;renderAll()}
+ if(t.dataset.st){byId(t.dataset.st).status=t.value;renderAll()}});
+$('plist').addEventListener('click',e=>{const t=e.target;
+ if(t.dataset.del){const p=byId(t.dataset.del);st.people=st.people.filter(x=>x!==p);toast(p.name+' entfernt');renderAll()}
+ if(t.dataset.tog){const f=filterTxt.toLowerCase();const list=st.people.filter(p=>p.status===t.dataset.tog&&(!f||p.name.toLowerCase().includes(f)));const on=!list.every(p=>p.active);list.forEach(p=>p.active=on);renderAll()}});
+$('allOn').onclick=()=>{st.people.forEach(p=>p.active=true);renderAll()};
+let resetArmed=false;
+$('reset').onclick=e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Wirklich zurücksetzen?';setTimeout(()=>{resetArmed=false;e.target.textContent='Standardliste wiederherstellen'},3000);return}
+ resetArmed=false;e.target.textContent='Standardliste wiederherstellen';st.people=withIds(DEFAULTS);renderAll();toast('Standardliste wiederhergestellt')};
+$('copy').onclick=()=>{if(!result){toast('Erst auslosen');return}
+ const txt=result.groups.map((g,i)=>`Gruppe ${i+1}: ${g.map(p=>p.name).join(', ')}`).join('\n');
+ navigator.clipboard.writeText(txt).then(()=>toast('Gruppen kopiert'),()=>toast('Kopieren nicht möglich'))};
+$('present').onclick=()=>{const on=document.body.classList.toggle('present');$('present').textContent=on?'Großansicht beenden':'Großansicht';
+ try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('present')){document.body.classList.remove('present');$('present').textContent='Großansicht'}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('present')){document.body.classList.remove('present');$('present').textContent='Großansicht'}});
+
+renderAll();
+}
+</script>
+</body>
+</html>

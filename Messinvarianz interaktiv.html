@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messinvarianz interaktiv</title>
+<style>
+/* VOICE: akademisch-nüchtern, Uni-Tübingen-Farbwelt
+   IDEA: ein Poster-Panel im CD – Regler links, vier Abbildungen rechts, alles auf einer Seite
+   PICTURE: RAM-Diagramme A/B oben, simulierte Daten unten
+   COLOUR and TYPE: Weiß, Anthrazit #32414B, Gold #B4A069, Uni-Rot #A51E37 nur für Nonivarianz; Arial/Helvetica
+   LAYOUT: Rot-Leiste oben, Seitenleiste 290px, 2×2-Raster, 100dvh ab 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#161d22);--ink:light-dark(#32414b,#e6e9eb);--mut:light-dark(#6e7a82,#99a4ab);--line:light-dark(#e2e5e7,#2c363d);--soft:light-dark(#f3f1ea,#1d262c);--red:light-dark(#a51e37,#e25a72);--gold:light-dark(#b4a069,#c9b67f);--a:light-dark(#32414b,#9fb3c2);--b:light-dark(#b4a069,#c9b67f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Arial,"Helvetica Neue",Helvetica,sans-serif;overflow-x:clip}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:290px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0}
+@media(min-width:900px) and (min-height:600px){.app{height:100dvh}}
+@media(max-width:899px){.app{grid-template-columns:minmax(0,1fr)}}
+.hd{grid-column:1/-1;display:flex;align-items:baseline;gap:14px;border-top:6px solid var(--red);border-bottom:1px solid var(--line);padding:10px 20px}
+.hd h1{margin:0;font-size:22px;font-weight:700;letter-spacing:0}
+.hd span{width:36px;height:3px;background:var(--gold);align-self:center}
+</style>
+<div class="app">
+<header class="hd"><h1>Messinvarianz</h1><span></span></header>
+
+<style>
+.side{background:var(--soft);padding:14px 18px;display:flex;flex-direction:column;gap:10px;overflow:auto;border-right:1px solid var(--line)}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:14px}
+.sl label b{color:var(--red)}
+.sl.sm label{font-weight:400}
+input[type=range]{width:100%;height:30px;accent-color:var(--red);margin:0;cursor:pointer}
+.sm input[type=range]{accent-color:var(--ink);height:26px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font:inherit;font-size:13px;min-height:34px;padding:4px 10px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}
+.tiles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;border-top:2px solid var(--gold);margin-top:4px}
+.tile{padding:8px 0;border-bottom:1px solid var(--line)}
+.tile .k{font-size:12px;color:var(--mut)}
+.tile .v{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tile .v.red{color:var(--red)}
+.tile .s{font-size:11.5px;color:var(--mut)}.tile .s .red{color:var(--red)}
+</style>
+<aside class="side" aria-label="Regler">
+  <div class="sl"><label for="dl">λ₃ Gruppe B <b class="num" id="odl"></b></label><input type="range" id="dl" min="-0.6" max="0.3" step="0.01" value="-0.3"></div>
+  <div class="sl"><label for="dn">ν₃ Gruppe B <b class="num" id="odn"></b></label><input type="range" id="dn" min="-1" max="1" step="0.05" value="0.6"></div>
+  <div class="sl sm"><label for="phi"><span>latente r φ</span> <span class="num" id="ophi"></span></label><input type="range" id="phi" min="0" max="0.9" step="0.05" value="0.5"></div>
+  <div class="sl sm"><label for="kap"><span>latent κ<sub>B</sub></span> <span class="num" id="okap"></span></label><input type="range" id="kap" min="-1" max="1" step="0.05" value="0"></div>
+  <div class="btns">
+    <select id="nn" aria-label="Stichprobengröße je Gruppe"><option value="150">n = 150</option><option value="300">n = 300</option><option value="500" selected>n = 500</option><option value="1000">n = 1000</option></select>
+    <button id="rs">Neue Stichprobe</button>
+    <button data-p="0,0">Invarianz</button><button data-p="-0.35,0">nur λ</button><button data-p="0,0.6">nur ν</button>
+  </div>
+  <div class="tiles" id="tiles" aria-live="polite"></div>
+</aside>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:12px 22px;padding:12px 20px 14px}
+@media(max-width:899px){.grid{grid-template-columns:minmax(0,1fr);grid-template-rows:none}}
+.pn{display:flex;flex-direction:column;min-height:0}
+.pn h2{margin:0;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;border-top:2px solid var(--ink);padding-top:6px;flex-wrap:wrap}
+.pn h2 small{font-weight:400;color:var(--mut);font-size:12px}
+.chip{width:11px;height:11px;border-radius:50%;flex:none}
+.dg{flex:1;min-height:200px;position:relative}
+.dg svg{position:absolute;inset:0;width:100%;height:100%}
+.ram text{font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}
+.ram .nm{font-size:22px;font-weight:700}.ram .lv{font-size:17px;font-variant-numeric:tabular-nums}
+.ram .lv.m{fill:var(--mut)}.ram .lv.r{fill:var(--red);font-weight:700}
+.ram .sh{fill:var(--bg);stroke:var(--ink);stroke-width:2}.ram .sh.r{stroke:var(--red);stroke-width:3}
+.ram .ln{fill:none;stroke:var(--ink)}.ram .ln.m{stroke:var(--mut)}.ram .ln.r{stroke:var(--red)}
+.ram .lb{fill:var(--bg)}.fk{fill:var(--ink)}.fm{fill:var(--mut)}.fr{fill:var(--red)}
+.lg{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;margin:4px 0 2px}
+.lg span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sw{width:16px;height:0;border-top:3px solid}.sw.d{border-top-style:dashed}
+.fig{position:relative;flex:1;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:11.5px Arial,Helvetica,sans-serif;fill:var(--mut)}
+.ax{stroke:var(--line)}.ax0{stroke:var(--mut)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:4px 7px;white-space:nowrap;display:none;z-index:2}
+</style>
+<main class="grid">
+  <section class="pn"><h2><span class="chip" style="background:var(--a)"></span>Gruppe A</h2><div class="dg" id="ramA"></div></section>
+  <section class="pn"><h2><span class="chip" style="background:var(--b)"></span>Gruppe B</h2><div class="dg" id="ramB"></div></section>
+  <section class="pn"><h2>Korrelation der Summenwerte ξ₁ × ξ₂ <small id="nS"></small></h2><div class="lg" id="lgS"></div>
+    <div class="fig"><svg id="sc" role="img" aria-label="Streudiagramm der Summenwerte"></svg><div class="tip" id="tS"></div></div></section>
+  <section class="pn"><h2>Mittelwertsvergleich Summenwert ξ₁ <small id="nH"></small></h2><div class="lg" id="lgH"></div>
+    <div class="fig"><svg id="hi" role="img" aria-label="Histogramm des Summenwerts ξ1"></svg><div class="tip" id="tH"></div></div></section>
+</main>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const fx=(v,d=2)=>(v<-0.0049?'−':'')+Math.abs(v).toFixed(d).replace('.',',');
+const sg=(v,d=2)=>(Math.abs(v)<0.005?'±':v>0?'+':'−')+Math.abs(v).toFixed(d).replace('.',',');
+const L=0.7,NU=3,TH=0.51,X0=0,X1=6;
+const P={dl:-0.3,dn:0.6,phi:0.5,kap:0,N:500,seed:7};
+let Z=null,R=null;
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function gen(){const r=rng(P.seed);const g=()=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r())};
+  Z=[0,1].map(()=>Array.from({length:P.N},()=>Array.from({length:8},g)))}
+function sim(){
+  const o=[0,1].map(gi=>{const B=gi===1,s1=[],s2=[],s1i=[],k=B?P.kap:0,sq=Math.sqrt(1-P.phi**2),se=Math.sqrt(TH);
+    for(const z of Z[gi]){const x1=z[0]+k,x2=P.phi*z[0]+sq*z[1];
+      const i1=NU+L*x1+se*z[2],i2=NU+L*x1+se*z[3],e3=se*z[4];
+      const i3=(B?NU+P.dn:NU)+(B?L+P.dl:L)*x1+e3,i3i=NU+L*x1+e3;
+      s1.push((i1+i2+i3)/3);s1i.push((i1+i2+i3i)/3);s2.push(NU+L*x2+se*(z[5]+z[6]+z[7])/3)}
+    return{s1,s2,s1i}});
+  R={A:o[0],B:o[1]}}
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
+const vr=a=>{const m=mean(a);return a.reduce((s,v)=>s+(v-m)**2,0)/(a.length-1)};
+const cov=(a,b)=>{const ma=mean(a),mb=mean(b);let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-ma)*(b[i]-mb);return s/(a.length-1)};
+const cor=(a,b)=>cov(a,b)/Math.sqrt(vr(a)*vr(b));
+const dd=(a,b)=>(mean(b)-mean(a))/Math.sqrt((vr(a)+vr(b))/2);
+function pop(){const lA=3*L,lB=2*L+L+P.dl,vy=(9*L*L+3*TH)/9;
+  const v=l=>(l*l+3*TH)/9,r=l=>l*3*L*P.phi/9/Math.sqrt(v(l)*vy);
+  const mA=3*NU/3,mB=(3*NU+P.dn+lB*P.kap)/3,mI=(3*NU+lA*P.kap)/3;
+  return{rA:r(lA),rB:r(lB),d:(mB-mA)/Math.sqrt((v(lA)+v(lB))/2),dI:(mI-mA)/v(lA)**.5}}
+
+/* ---------- RAM-Diagramm ---------- */
+const XS=[45,130,215,345,430,515],LAT=[[130,95],[430,95]],BT=231,BB=269,TR=[280,352];
+function ram(gi){
+  const B=gi===1,id='m'+gi,l3=B?L+P.dl:L,n3=B?NU+P.dn:NU,k1=B?P.kap:0;
+  const dL=B&&Math.abs(P.dl)>0.004,dN=B&&Math.abs(P.dn)>0.004;
+  const mk=(n,c,s)=>`<marker id="${id+n}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${s}" markerHeight="${s}" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="${c}"/></marker>`;
+  let ln='',lb='',sh='';
+  const lab=(x,y,t,c)=>{const w=t.length*9.5+10;lb+=`<rect class="lb" x="${x-w/2}" y="${y-13}" width="${w}" height="24" rx="3"/><text class="lv ${c}" x="${x}" y="${y+6}" text-anchor="middle">${t}</text>`};
+  // Kovarianz phi
+  ln+=`<path class="ln" stroke-width="1.8" d="M156,73 Q280,-12 404,73" marker-start="url(#${id}k)" marker-end="url(#${id}k)"/>`;lab(280,31,'φ '+fx(P.phi),'');
+  // latente Varianzen
+  for(const[cx,cy]of LAT)ln+=`<path class="ln" stroke-width="1.6" d="M${cx-16},65 C${cx-32},20 ${cx+32},20 ${cx+16},65" marker-start="url(#${id}s)" marker-end="url(#${id}s)"/>`;
+  // Ladungen
+  XS.forEach((bx,j)=>{const[cx,cy]=LAT[j<3?0:1],dx=bx-cx,dy=BT-cy,len=Math.hypot(dx,dy),sx=cx+34*dx/len,sy=cy+34*dy/len;
+    const lam=(j===2)?l3:L,red=j===2&&dL;
+    ln+=`<line class="ln${red?' r':''}" x1="${sx}" y1="${sy}" x2="${bx}" y2="${BT}" stroke-width="${(1.2+3*Math.max(lam,0)).toFixed(2)}" marker-end="url(#${id}${red?'r':'k'})"/>`;
+    lab((sx+bx)/2,(sy+BT)/2+2,fx(lam),red?'r':'')});
+  // Residualvarianzen
+  XS.forEach((bx,j)=>{const a=j<3?bx-22:bx+6,b=a+16;ln+=`<path class="ln m" stroke-width="1.4" d="M${a},${BB} C${a-2},${BB+24} ${b+2},${BB+24} ${b},${BB}" marker-start="url(#${id}t)" marker-end="url(#${id}t)"/>`});
+  // Intercepts
+  XS.forEach((bx,j)=>{const ex=j<3?bx+12:bx-12,red=j===2&&dN;
+    ln+=`<line class="ln ${red?'r':'m'}" x1="${TR[0]}" y1="${TR[1]}" x2="${ex}" y2="${BB}" stroke-width="${red?2.6:1.2}" marker-end="url(#${id}${red?'r':'g'})"/>`});
+  lab(TR[0]+(227-TR[0])*.8,TR[1]+(BB-TR[1])*.8,fx(n3),dN?'r':'m');
+  // latente Mittel
+  ln+=`<path class="ln m" stroke-width="1.4" d="M280,352 Q272,180 159,112" marker-end="url(#${id}g)"/><path class="ln m" stroke-width="1.4" d="M280,352 Q288,180 401,112" marker-end="url(#${id}g)"/>`;
+  lab(238,196,'κ '+fx(k1),'m');lab(322,196,'κ '+fx(0),'m');
+  // Formen
+  LAT.forEach(([cx,cy],i)=>{sh+=`<circle class="sh" cx="${cx}" cy="${cy}" r="34"/><text class="nm" x="${cx}" y="${cy+8}" text-anchor="middle">ξ${'₁₂'[i]}</text>`});
+  XS.forEach((bx,j)=>{sh+=`<rect class="sh${j===2&&(dL||dN)?' r':''}" x="${bx-26}" y="${BT}" width="52" height="38"/><text class="nm" x="${bx}" y="${BT+27}" text-anchor="middle">x${'₁₂₃₄₅₆'[j]}</text>`});
+  sh+=`<path class="sh" d="M280,352 L261,386 L299,386Z"/><text class="nm" x="280" y="381" text-anchor="middle" style="font-size:17px">1</text>`;
+  return`<svg class="ram" viewBox="0 0 560 396" preserveAspectRatio="xMidYMid meet" role="img" aria-label="RAM-Pfaddiagramm Gruppe ${B?'B':'A'}"><defs>${mk('k','fk',11)+mk('r','fr',13)+mk('g','fm',9)+mk('s','fk',8)+mk('t','fm',7)}</defs>${ln}${sh}${lb}</svg>`}
+
+/* ---------- Kennzahlen ---------- */
+function stats(){
+  const rA=cor(R.A.s1,R.A.s2),rB=cor(R.B.s1,R.B.s2),rI=cor(R.B.s1i,R.B.s2),d=dd(R.A.s1,R.B.s1),dI=dd(R.A.s1,R.B.s1i),p=pop();
+  const tile=(k,v,s,c='')=>`<div class="tile"><div class="k">${k}</div><div class="v ${c}">${v}</div><div class="s">${s}</div></div>`;
+  $('#tiles').innerHTML=
+    tile('r Gruppe A',fx(rA),`Pop. ${fx(p.rA)} · φ ${fx(P.phi)}`)+
+    tile('r Gruppe B',fx(rB),`<span class="${Math.abs(rB-rA)>.02?'red':''}">Δ ${sg(rB-rA)}</span> · Pop. ${fx(p.rB)}`)+
+    tile('d (B − A)',fx(d),`Pop. ${fx(p.d)} · κ ${fx(P.kap)}`)+
+    tile('Bias in d',sg(d-dI),`Invarianz: ${fx(dI)}`,Math.abs(d-dI)>.05?'red':'');
+  const sw=(c,dash,txt)=>`<span><i class="sw${dash?' d':''}" style="border-color:var(--${c})"></i>${txt}</span>`;
+  $('#lgS').innerHTML=sw('a',0,`Gruppe A · r = ${fx(rA)}`)+sw('b',0,`Gruppe B · r = ${fx(rB)}`)+sw('b',1,`B bei Invarianz · r = ${fx(rI)}`);
+  $('#lgH').innerHTML=sw('a',0,`A · M = ${fx(mean(R.A.s1))}`)+sw('b',0,`B · M = ${fx(mean(R.B.s1))}`)+sw('b',1,`B bei Invarianz · M = ${fx(mean(R.B.s1i))}`);
+  const n=`simuliert · n = ${P.N} je Gruppe`;$('#nS').textContent=n;$('#nH').textContent=n}
+
+/* ---------- Charts ---------- */
+const sc=$('#sc'),hi=$('#hi');let SP=[],HB=null;
+function frame(s,ymax,ytick,xlab){const W=s.clientWidth,H=s.clientHeight,m={l:42,r:12,t:12,b:30},nar=W<520;
+  const X=v=>m.l+(v-X0)/(X1-X0)*(W-m.l-m.r),Y=v=>H-m.b-v/ymax*(H-m.t-m.b);let g='';
+  for(let v=X0;v<=X1;v+=nar?2:1)g+=`<line class="ax" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}"/><text x="${X(v)}" y="${H-10}" text-anchor="middle">${v}</text>`;
+  for(let v=0;v<=ymax+1e-9;v+=ytick)g+=`<line class="${v===0?'ax0':'ax'}" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${m.l-8}" y="${Y(v)+4}" text-anchor="end">${+v.toFixed(1)}</text>`;
+  return{W,H,m,X,Y,g,nar}}
+function drawS(){if(!R||sc.clientWidth<80)return;const f=frame(sc,6,sc.clientWidth<520?2:1);const{X,Y,m,W,H}=f;SP=[];let p='';
+  for(const[k,c]of[['A','a'],['B','b']]){const d=R[k];for(let i=0;i<d.s1.length;i++){const x=X(d.s1[i]),y=Y(d.s2[i]);SP.push([x,y,k,d.s1[i],d.s2[i]]);p+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.3" fill="var(--${c})" fill-opacity=".45"/>`}}
+  const reg=(a,b,c,dash)=>{const bb=cov(a,b)/vr(a),aa=mean(b)-bb*mean(a),lo=Math.min(...a),hiV=Math.max(...a);
+    return`<line x1="${X(lo)}" y1="${Y(aa+bb*lo)}" x2="${X(hiV)}" y2="${Y(aa+bb*hiV)}" stroke="var(--${c})" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 5"':''} stroke-linecap="round"/>`};
+  const ln=reg(R.B.s1i,R.B.s2,'b',1)+reg(R.A.s1,R.A.s2,'a',0)+reg(R.B.s1,R.B.s2,'b',0);
+  sc.innerHTML=`<defs><clipPath id="cS"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath></defs>${f.g}<g clip-path="url(#cS)">${p}<g style="filter:drop-shadow(0 0 1.5px var(--bg))">${ln}</g></g>`}
+function drawH(){if(!R||hi.clientWidth<80)return;const bw=.2,nb=Math.round((X1-X0)/bw);
+  const cnt=a=>{const c=new Array(nb).fill(0);for(const v of a){const i=Math.floor((v-X0)/bw);if(i>=0&&i<nb)c[i]++}return c};
+  const cA=cnt(R.A.s1),cB=cnt(R.B.s1),cI=cnt(R.B.s1i),mx=Math.max(...cA,...cB,...cI);
+  const raw=mx/4,mag=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].map(k=>k*mag).find(k=>k>=raw),ymax=Math.ceil(mx*1.08/st)*st;
+  const f=frame(hi,ymax,st);const{X,Y,m,H}=f;HB={cA,cB,cI,bw,X,m};
+  const step=(c,col,dash,fill)=>{let d=`M${X(X0)},${Y(0)}`;c.forEach((v,i)=>{d+=`L${X(X0+i*bw)},${Y(v)}L${X(X0+(i+1)*bw)},${Y(v)}`});d+=`L${X(X1)},${Y(0)}`;
+    return`<path d="${d}" fill="${fill?`var(--${col})`:'none'}" fill-opacity=".14" stroke="var(--${col})" stroke-width="${dash?1.6:2}" ${dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round"/>`};
+  const ml=(v,col,dash)=>`<line x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--${col})" stroke-width="${dash?2:3}" ${dash?'stroke-dasharray="6 5"':''}/>`;
+  const mA=mean(R.A.s1),mB=mean(R.B.s1),mI=mean(R.B.s1i);
+  let br='';if(Math.abs(mB-mI)>0.02){const y=m.t+10;br=`<line x1="${X(mI)}" x2="${X(mB)}" y1="${y}" y2="${y}" stroke="var(--red)" stroke-width="3"/><circle cx="${X(mB)}" cy="${y}" r="4" fill="var(--red)"/>`}
+  hi.innerHTML=f.g+step(cA,'a',0,1)+step(cB,'b',0,1)+step(cI,'b',1,0)+ml(mA,'a',0)+ml(mI,'b',1)+ml(mB,'b',0)+br}
+function tipAt(el,tip,x,y,html){tip.innerHTML=html;tip.style.display='block';const w=tip.offsetWidth,W=el.clientWidth;tip.style.left=Math.min(Math.max(x+12,0),W-w)+'px';tip.style.top=Math.max(y-34,0)+'px'}
+sc.addEventListener('pointermove',e=>{const r=sc.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let b=null,bd=196;
+  for(const p of SP){const d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;b=p}}
+  b?tipAt(sc,$('#tS'),b[0],b[1],`Gruppe ${b[2]} · ξ₁-Wert ${fx(b[3])} · ξ₂-Wert ${fx(b[4])}`):$('#tS').style.display='none'});
+sc.addEventListener('pointerleave',()=>$('#tS').style.display='none');
+hi.addEventListener('pointermove',e=>{if(!HB)return;const r=hi.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,{X,bw,m}=HB;
+  const v=X0+(x-m.l)/(X(X1)-m.l)*(X1-X0),i=Math.floor((v-X0)/bw);
+  if(i<0||i>=HB.cA.length){$('#tH').style.display='none';return}
+  tipAt(hi,$('#tH'),x,y,`${fx(X0+i*bw,1)}–${fx(X0+(i+1)*bw,1)}: A ${HB.cA[i]} · B ${HB.cB[i]} · B inv. ${HB.cI[i]}`)});
+hi.addEventListener('pointerleave',()=>$('#tH').style.display='none');
+const roS=new ResizeObserver(()=>{drawS()});roS.observe(sc);const roH=new ResizeObserver(drawH);roH.observe(hi);
+
+/* ---------- Steuerung ---------- */
+function render(){
+  $('#odl').textContent=`${fx(L+P.dl)} (Δ ${sg(P.dl)})`;$('#odn').textContent=`${fx(NU+P.dn)} (Δ ${sg(P.dn)})`;
+  $('#ophi').textContent=fx(P.phi);$('#okap').textContent=fx(P.kap);
+  $('#ramA').innerHTML=ram(0);$('#ramB').innerHTML=ram(1);sim();stats();drawS();drawH()}
+for(const k of['dl','dn','phi','kap'])$('#'+k).addEventListener('input',e=>{P[k]=+e.target.value;render()});
+$('#nn').addEventListener('change',e=>{P.N=+e.target.value;gen();render()});
+$('#rs').addEventListener('click',()=>{P.seed=1+Math.floor(Math.random()*9999);gen();render()});
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const[a,c]=b.dataset.p.split(',').map(Number);P.dl=a;P.dn=c;$('#dl').value=a;$('#dn').value=c;render()}));
+gen();render();
+}
+</script>
+</body>
+</html>

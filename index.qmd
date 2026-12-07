@@ -11,16 +11,19 @@ format:
   unitue-revealjs:
     # Alle folgenden Optionen sind optional
     footer: "Prof. Dr. Samuel Merk · AQUA-d Forum Dezember 2026"
-    embed-resources: false
+    embed-resources: true
     controls: true
-    titel-qr: "https://uni-tuebingen.de"   # QR-Code statt Titelbild
+    titel-qr: "https://sammerk.github.io/AQUA-d-Forum-Dez-2026/"   # QR-Code statt Titelbild
     # title-image: "../test.png"
+filters:
+  - typst-render
 ---
 
 ```{r}
 #| label: setup
 #| include: false
 library(ggplot2)
+source("_extensions/mcanouil/typst-render/_resources/typst_define.R")
 
 # Transparente Plots, damit der getönte Folienhintergrund durchscheint
 knitr::opts_chunk$set(dev.args = list(bg = "transparent"))
@@ -40,64 +43,502 @@ scale_colour_ut <- function(...) scale_colour_manual(values = unname(ut_palette)
 scale_fill_ut <- function(...) scale_fill_manual(values = unname(ut_palette), ...)
 ```
 
-# Kapiteltrennseite
+## Agenda {.smaller}
+* Updates (10:00)
+* Vortrag & Diskussion ***Teacher Judgment Accuracy*** Fabian Lohmann (11:00)
+* Mittagessen (12:00)
+* Vorstellung GRAPH & m.powerment (13:00)
+* Produktive und legitime Nutzung von KI in der Forschung (13:30)
+* Measurement Invariance (14:30)
+* Bottom-Up-Slot mit Sprecher:innenwahl (16:00)
 
-## Inhaltsfolie {.smaller}
+## Updates - Gesamtprojekt
+ * Teilprojekt 2
+    * Wechsel in der Teilprojektleitung
+    * Besetzungsverfahren fast abgeschlossen
+* Sachmittel
+    * 2.5k pro Kollegiat:in pro Jahr
+* Terminwechsel des Retreats: 04.10.27-06.10.27
+* Qualiprogramm
+* m.powerment
 
-- Text linksbündig in Arial, Fließtext in Anthrazit {{< iconify octicon:rocket-16 >}}
-- Zweiter Stichpunkt mit [Hervorhebung]{.ut-rot}
-  - Unterpunkt der Ebene 2
-  - Noch ein Unterpunkt
-- Dritter Stichpunkt
-
-::: {.callout-note}
-Hinweise und Callouts nutzen die Sekundärfarben des CD.
-:::
-
-## Abbildung
-
-```{r}
-#| fig-width: 10
-#| fig-height: 4.8
-ggplot(mpg, aes(displ, hwy, colour = drv, shape = drv)) +
-  geom_point(size = 2.5, alpha = 0.8) +
-  scale_colour_ut() +
-  labs(x = "Hubraum (l)", y = "Verbrauch (mpg)", colour = "Antrieb", shape = "Antrieb")
-```
-
-## Zwei Spalten
+## Individuelle Updates {.incremental}
 
 :::: {.columns}
 ::: {.column width="50%"}
-**Links**
-
-- Argument A
-- Argument B
+::: {.fragment .fade-in-then-out}
+* Was hast du letze Woche gemacht? (3x)
+:::
+::: {.fragment .fade-in-then-out}
+* Was war dein letztes Erfolgserlebnis (3x)
+:::
+::: {.fragment .fade-in-then-out}
+* Woran bist du zuletzt gescheitert (3x)
+:::
+::: {.fragment .fade-in-then-out}
+* Was ist dein nächstes mittelfristiges Ziel (3x)
+:::
 :::
 ::: {.column width="50%"}
-**Rechts**
 
-| Gruppe | M | SD |
-|---|---|---|
-| A | 3.2 | 0.8 |
-| B | 3.9 | 0.7 |
+```{typst}
+// Kugellager-Methode – Abbildung im Corporate Design der Universität Tübingen
+// Kompilieren: typst compile kugellager.typ   (keine externen Pakete nötig)
+
+// ── Farben Uni Tübingen ─────────────────────────────────────────
+#let uni-rot   = rgb(165, 30, 55)    // Uni-Rot  #A51E37
+#let uni-gold  = rgb(180, 160, 105)  // Gold     #B4A069
+#let anthrazit = rgb(50, 65, 75)     // Anthrazit #32414B
+#let hintergrund = rgb(241, 242, 243)  // entspricht $ut-hintergrund (Anthrazit 6 % auf Weiß)
+#let hellgrau  = rgb(220, 222, 224)
+
+#set page(width: auto, height: auto, margin: 0.6cm, fill: hintergrund)
+#set text(font: ("Source Sans 3", "Source Sans Pro", "Liberation Sans", "DejaVu Sans"), fill: anthrazit)
+
+// ── Parameter ──────────────────────────────────────────────────
+#let W  = 13.8cm            // Breite der Zeichenfläche
+#let H  = 13.8cm            // Höhe der Zeichenfläche
+#let cx = W / 2
+#let cy = H / 2
+#let n  = 8               // Anzahl Paare
+#let r-in  = 3.0cm        // Radius Innenkreis
+#let r-out = 5.0cm        // Radius Außenkreis
+#let r-p   = 0.55cm       // Radius einer Person (Draufsicht)
+#let off   = 22.5deg      // Startwinkel
+
+// Punkt auf Kreis (mathematischer Winkel, y nach oben)
+#let pt(r, a) = (cx + r * calc.cos(a), cy - r * calc.sin(a))
+
+// ── Bausteine ──────────────────────────────────────────────────
+#let ring(r, col, w: 0.8pt, dash: none) = place(top + left,
+  dx: cx - r, dy: cy - r,
+  circle(radius: r, stroke: (paint: col, thickness: w, dash: dash)))
+
+// Person in Draufsicht: Kreis + „Blickrichtung“ (Dreieck)
+// a = Position (Winkel), facing = +1 nach außen, -1 nach innen
+#let person(r, a, col, facing) = {
+  let (x, y) = pt(r, a)
+  let d  = (facing * calc.cos(a), -facing * calc.sin(a))   // Blickrichtung
+  let nv = (-d.at(1), d.at(0))                               // Normale
+  let tip  = (x + d.at(0) * (r-p + 0.32cm), y + d.at(1) * (r-p + 0.32cm))
+  let b1 = (x + d.at(0) * 0.25cm + nv.at(0) * 0.34cm, y + d.at(1) * 0.25cm + nv.at(1) * 0.34cm)
+  let b2 = (x + d.at(0) * 0.25cm - nv.at(0) * 0.34cm, y + d.at(1) * 0.25cm - nv.at(1) * 0.34cm)
+  place(top + left, polygon(fill: col, stroke: none, tip, b1, b2))
+  place(top + left, dx: x - r-p, dy: y - r-p,
+    circle(radius: r-p, fill: col, stroke: 1.6pt + white))
+}
+
+// Gesprächssymbol zwischen den Partnern: drei Punkte
+#let talk(a) = {
+  for i in range(3) {
+    let r = r-in + r-p + 0.42cm + i * 0.2cm
+    let (x, y) = pt(r, a)
+    place(top + left, dx: x - 0.05cm, dy: y - 0.05cm,
+      circle(radius: 0.05cm, fill: anthrazit))
+  }
+}
+
+// Kreisbogen-Pfeil von a0 nach a1
+#let arc-arrow(r, a0, a1, col, w: 2.2pt) = {
+  let k = 48
+  let pts = range(k + 1).map(i => pt(r, a0 + (a1 - a0) * i / k))
+  place(top + left, curve(
+    stroke: (paint: col, thickness: w, cap: "round"),
+    curve.move(pts.first()),
+    ..pts.slice(1).map(p => curve.line(p)),
+  ))
+  // Pfeilspitze
+  let s = if a1 > a0 { 1 } else { -1 }
+  let (ex, ey) = pts.last()
+  let t  = (-s * calc.sin(a1), -s * calc.cos(a1))   // Tangente (Bildschirmkoordinaten)
+  let nv = (-t.at(1), t.at(0))
+  let tip = (ex + t.at(0) * 0.38cm, ey + t.at(1) * 0.38cm)
+  let b1  = (ex + nv.at(0) * 0.22cm, ey + nv.at(1) * 0.22cm)
+  let b2  = (ex - nv.at(0) * 0.22cm, ey - nv.at(1) * 0.22cm)
+  place(top + left, polygon(fill: col, stroke: none, tip, b1, b2))
+}
+
+// ── Abbildung ──────────────────────────────────────────────────
+#let kugellager = box(width: W, height: H, {
+  // Hintergrundfläche („Lager“)
+  place(top + left, dx: cx - (r-out + 0.95cm), dy: cy - (r-out + 0.95cm),
+    circle(radius: r-out + 0.95cm, fill: hellgrau.lighten(40%), stroke: none))
+  place(top + left, dx: cx - (r-in - 0.95cm), dy: cy - (r-in - 0.95cm),
+    circle(radius: r-in - 0.95cm, fill: white, stroke: none))
+
+  // Laufbahnen
+  ring(r-in,  uni-gold, w: 1pt, dash: "dashed")
+  ring(r-out, uni-rot,  w: 1pt, dash: "dashed")
+
+  // Paare
+  for i in range(n) {
+    let a = off + i * 360deg / n
+    talk(a)
+    person(r-in,  a, uni-gold, 1)    // Innenkreis blickt nach außen
+    person(r-out, a, uni-rot,  -1)   // Außenkreis blickt nach innen
+  }
+
+  // Rotationspfeile: innen im Uhrzeigersinn, außen gegen den Uhrzeigersinn
+  for a in (100deg, 280deg) {
+    arc-arrow(r-in - 1.25cm, a + 55deg, a - 35deg, uni-gold)
+    arc-arrow(r-out + 1.3cm, a - 50deg, a + 40deg, uni-rot)
+  }
+
+  // Mitte
+  place(top + left, dx: cx - 1.5cm, dy: cy - 0.5cm,
+    box(width: 3cm, height: 1cm, align(center + horizon,
+      text(size: 13pt, weight: "bold", fill: anthrazit)[Kugellager])))
+})
+
+#let legende(col, facing-txt, dir-txt) = box(inset: (right: 0.3cm), grid(
+  columns: 2, column-gutter: 0.25cm, align: horizon,
+  circle(radius: 0.22cm, fill: col),
+  text(size: 10pt)[#facing-txt — #dir-txt],
+))
+
+#align(center, stack(
+  dir: ttb, spacing: 0.35cm,
+  kugellager,
+  stack(dir: ltr, spacing: 0.6cm,
+    legende(uni-gold, [Innenkreis], [rotiert im Uhrzeigersinn]),
+    legende(uni-rot,  [Außenkreis], [rotiert gegen den Uhrzeigersinn]),
+  ),
+  text(size: 9pt, fill: anthrazit.lighten(25%))[
+    Partner sitzen sich gegenüber und tauschen sich aus · nach jeder Runde rückt ein Kreis weiter → neue Paare
+  ],
+))
+
+```
 :::
 ::::
 
-# Quiz
+# Nutzung von KI in der Forschung
 
-## Verständnisfrage {.smaller .quiz-slide}
+## Der KI-Leitfaden der PHKA
 
-`webex.js` (genutzt von [exams2forms](https://www.r-exams.org/tutorials/exams2forms/))
-verträgt sich nicht mit reveal.js – siehe
-[dieser Stack-Overflow-Thread](https://stackoverflow.com/questions/79561442/exams2forms-in-quarto-reveal-js).
-Dynamische R/exams-Übungen werden deshalb **nicht** direkt in die Folie
-gerendert, sondern als eigenständige HTML-Seite im Ordner `aufgaben/` erzeugt
-und per `<iframe>` eingebettet (siehe `aufgaben/swisscapital.qmd` sowie
-[dieses Beispiel](https://github.com/sammerk/VL-Forschungsmethoden-SoSe25/blob/master/Block01-Methodologie/Folien/index.qmd)).
-Dazu muss `aufgaben/swisscapital.qmd` separat gerendert werden (z. B. `quarto
-render aufgaben/swisscapital.qmd`), bevor bzw. während die Folien gerendert werden.
 
-```{=html}
-<iframe src="aufgaben/swisscapital.html" title="Quizfrage"></iframe>
+
+# Measurement Invariance
+
+## Wdh. messtheoretische Grundbegriffe
+```{typst}
+#import "@preview/cloudy:0.2.0"
+#set page(width: 18cm, height: 9cm, margin: 0.4cm, fill: none)
+#set text(font: ("Source Sans 3", "Source Sans Pro", "Liberation Sans", "DejaVu Sans"), fill: rgb(50, 65, 75))
+
+#align(center + horizon, cloudy.cloud((
+  text(size: 46pt, weight: "bold", fill: rgb(165, 30, 55))[Reliabilität],
+  text(size: 40pt, weight: "bold", fill: rgb(0, 105, 170))[Konstrukt],
+  text(size: 34pt, weight: "bold", fill: rgb(50, 65, 75))[Konstruktvalidität],
+  text(size: 32pt, weight: "bold", fill: rgb(175, 110, 150))[Objektivität],
+  text(size: 30pt, weight: "bold", fill: rgb(210, 150, 0))[Latente Variable],
+  text(size: 26pt, weight: "bold", fill: rgb(200, 80, 60))[Index Variable],
+  text(size: 26pt, weight: "bold", fill: rgb(200, 80, 60))[Messfehler],
+)))
 ```
+
+
+## Wdh. messtheoretische Grundbegriffe
+```{typst}
+#set page(width: auto, height: auto, margin: 0.4cm, fill: none)
+#set text(font: ("Source Sans 3", "Source Sans Pro", "Liberation Sans", "DejaVu Sans"), fill: rgb(50, 65, 75))
+
+#let item(term, def, size, col, dx, dy) = place(top + left, dx: dx, dy: dy, box(width: 7.5cm, {
+  text(size: size, weight: "bold", fill: col)[#term]
+  linebreak()
+  text(size: 10pt)[#def]
+}))
+
+#box(width: 24cm, height: 13cm, {
+  item("Reliabilität", "Anteil wahrer Varianz an der Gesamtvarianz einer Messung", 30pt, rgb(165, 30, 55), 0cm, 0cm)
+  item("Konstrukt", "Theoretisch definiertes Merkmal", 28pt, rgb(0, 105, 170), 13cm, 0.5cm)
+  item("Latente Variable", "Nicht beobachtete Variable, die die gemessenen Indikatoren (z. B. Items) beeinflusst", 22pt, rgb(210, 150, 0), 1cm, 5.5cm)
+  item("Konstruktvalidität", "Ausmaß an Evidenz für die Angemessenheit der Interpretation der Messergebnisse", 24pt, rgb(50, 65, 75), 14cm, 5cm)
+  item("Objektivität", "Unabhängigkeit der Messergebnisse von Durchführung, Auswertung und Interpretation", 22pt, rgb(175, 110, 150), 3cm, 9.5cm)
+  item("Index", "Zusammenfassung von Indikatoren, die die Variable bilden (formativ)", 20pt, rgb(200, 80, 60), 16cm, 9.5cm)
+})
+```
+
+## Grundgleichung der klassischen TT
+
+$$Y_i = \tau_i + \varepsilon_i$$
+
+* **Wahrer Wert** $\tau_{mi}$ (Erwartungswert einer intraindividuellen Verteilung)
+* **Messfehler** $\varepsilon_{mi} = y_{mi} - \tau_{mi}$
+* Aus der Definition folgt:
+    * $E(\varepsilon_i) = 0$
+    * $Cov(\varepsilon_i, \tau_j) = 0$
+    * $Var(Y_i) = Var(\tau_i) + Var(\varepsilon_i)$
+
+
+## Reliabilität
+$$Rel(Y_i) = \frac{Var(\tau_i)}{Var(Y_i)} = \frac{Var(\tau_i)}{Var(\tau_i) + Var(\varepsilon_i)} = Kor(\tau_i, Y_i)^2$$
+
+:::: {.columns}
+::: {.column width="60%"}
+* Anteil wahrer Varianz, $0 \le Rel \le 1$; stichprobenabhängig (homogene Stichprobe → geringere $Rel$)
+* Eine Bekannte, zwei Unbekannte → Merkmal **mehrfach messen** und ein **Messmodell** annehmen
+
+:::
+::: {.column width="40%"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(190%, reflow: true, decomp())
+```
+:::
+::::
+
+## Modell essenziell τ-äquiv. Var.
+
+$$\tau_i = \alpha_i + \eta \quad\Rightarrow\quad Y_i = \alpha_i + \eta + \varepsilon_i, \qquad Cov(\varepsilon_i, \varepsilon_j) = 0$$
+
+::: {style="width: 60%;"}
+```{typst}
+
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(120%, reflow: true, grid(
+  columns: 2, column-gutter: 1.5cm, align: horizon,
+  regplot(((1, 1, $tau_1$), (2, 1, $tau_2$), (3, 1, $tau_3$))),
+  cfa(lam: (hl($1$), hl($1$), hl($1$)),
+      alp: ($alpha_1$, $alpha_2$, $alpha_3$),
+      the: ($theta_1$, $theta_2$, $theta_3$))
+))
+```
+:::
+
+* $\tau_i$ unterscheiden sich nur um **Leichtigkeitsparameter** $\alpha_i$; $Rel(Y_i) = Cov(Y_i, Y_j) / Var(Y_i)$
+
+## Modell essenziell τ-paralleler Variablen
+
+$$Y_i = \alpha_i + \eta + \varepsilon_i, \qquad Var(\varepsilon_i) = Var(\varepsilon_j) = Var(\varepsilon)$$
+
+:::{style="width: 70%;"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(140%, reflow: true, grid(
+  columns: 2, column-gutter: 1.5cm, align: horizon,
+  regplot(((1, 1, $tau_1$), (2, 1, $tau_2$), (3, 1, $tau_3$))),
+  cfa(lam: (hl($1$), hl($1$), hl($1$)),
+      alp: ($alpha_1$, $alpha_2$, $alpha_3$),
+      the: (hl($theta$), hl($theta$), hl($theta$)))
+))
+```
+:::
+
+
+
+## Modell τ-äquivalenter Variablen
+
+$$Y_i = \eta + \varepsilon_i \quad (\alpha_i = \alpha_j) \quad\Rightarrow\quad E(Y_i) = E(Y_j)$$
+
+:::{style="width: 60%;"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(140%, reflow: true, grid(
+  columns: 2, column-gutter: 1.5cm, align: horizon,
+  regplot(((2, 1, $tau_1 = tau_2 = tau_3$),)),
+  cfa(lam: (hl($1$), hl($1$), hl($1$)),
+      alp: (hl($alpha$), hl($alpha$), hl($alpha$)),
+      the: ($theta_1$, $theta_2$, $theta_3$))
+))
+```
+:::
+
+* Gleiche Leichtigkeit → identische True-Score-Variablen
+* Reliabilität wie bei essenzieller τ-Äquivalenz
+
+## Modell τ-paralleler Variablen
+$$Y_i = \eta + \varepsilon_i, \qquad \alpha_i = \alpha_j, \qquad Var(\varepsilon_i) = Var(\varepsilon_j)$$
+
+:::{style="width: 60%;"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(140%, reflow: true, grid(
+  columns: 2, column-gutter: 1.5cm, align: horizon,
+  regplot(((2, 1, $tau_1 = tau_2 = tau_3$),)),
+  cfa(lam: (hl($1$), hl($1$), hl($1$)),
+      alp: (hl($alpha$), hl($alpha$), hl($alpha$)),
+      the: (hl($theta$), hl($theta$), hl($theta$)))
+))
+```
+:::
+
+* Restriktivstes Modell: gleiche Mittelwerte, Varianzen, Kovarianzen
+* $Rel(Y_i) = Kor(Y_i, Y_j)$
+
+## Cronbach's α-Koeffizient {.center}
+> Für essenziell τ-äquivalente Variablen und die anderen Spezialfälle dieses Modells (also essenziell τ-parallele, τ-äquivalente und τ-parallele Variablen) kann die Reliabilität **der Skala** anhand des $\alpha$-Koeffizienten nach Cronbach (1951) berechnet werden:
+
+$$\alpha = \frac{p}{p-1} \cdot \left(1 - \frac{\sum_{i=1}^{p} Var(Y_i)}{Var(S)}\right)$$
+
+mit $S = \sum_{i=1}^{p} Y_i$ (Summenskala) und $p$ Anzahl der Indikatoren.
+
+## Modell τ-kongenerischer Variablen
+
+$$\tau_i = \alpha_i + \lambda_i \cdot \eta \quad\Rightarrow\quad Y_i = \alpha_i + \lambda_i \cdot \eta + \varepsilon_i, \qquad Cov(\varepsilon_i, \varepsilon_j) = 0$$
+
+:::{style="width: 55%;"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(140%, reflow: true, grid(
+  columns: 2, column-gutter: 1.5cm, align: horizon,
+  regplot(((2, 1.5, $tau_1$), (3, 0.5, $tau_2$), (1, 1, $tau_3$)),
+    extra: {
+      import draw: *
+      line((1, 2), (2, 2), (2, 3), stroke: thin + ut-rot)
+      content((2.1, 2.4), anchor: "west", fn(text(fill: ut-rot, $lambda_3$)))
+      content((-0.9, 1), anchor: "east", fn(text(fill: ut-rot, $alpha_3$)))
+    }),
+  cfa(lam: ($lambda_1$, $lambda_2$, $lambda_3$),
+      alp: ($alpha_1$, $alpha_2$, $alpha_3$),
+      the: ($theta_1$, $theta_2$, $theta_3$),
+      psi: hl($1$))
+))
+```
+:::
+
+* **Diskriminationsparameter** $\lambda_i$ frei
+* $Rel(Y_i) = \lambda_i^2 Var(\eta) / Var(Y_i)$
+* Gesamtskala: McDonalds $\omega$
+
+## Hierarchie der Testmodelle {.smaller}
+
+:::: {.columns}
+::: {.column width="55%"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(140%, reflow: true, hierarchy())
+```
+:::
+::: {.column width="45%"}
+* Modelle sind partiell **geschachtelt**: jedes tiefere Modell erfüllt alle Annahmen der höheren
+* Wahl nach Sparsamkeit: das restriktivste Modell, das nicht substantiell schlechter passt als ein weniger restriktives
+
+:::
+::::
+
+## Reflektiv oder Formativ?
+* Reflektiv: Indikatoren sind Manifestationen der latenten Variable (z.B. Depression → Items)
+* Formativ: Indikatoren bilden die latente Variable (z.B. SES → Einkommen, Bildung, Beruf)
+
+
+
+## Reflektive Messmodelle {.smaller}
+
+:::: {.columns}
+::: {.column width="58%"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(150%, reflow: true, reflective())
+```
+:::
+::: {.column width="42%"}
+$$Y_i = \alpha_i + \lambda_i \, \eta + \varepsilon_i$$
+
+* Konstrukt **verursacht** die Indikatoren
+* Indikatoren **austauschbar** – Weglassen ändert das Konstrukt nicht
+* Indikatoren **sollten korrelieren** → Reliabilität, interne Konsistenz, CFA sinnvoll
+* Messfehler je **Indikator** ($\theta_i$); alle KTT-Modelle von eben sind reflektiv
+:::
+::::
+
+## Formative Messmodelle {.smaller}
+
+:::: {.columns}
+::: {.column width="58%"}
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(150%, reflow: true, formative())
+```
+:::
+::: {.column width="42%"}
+$$\eta = \gamma_1 x_1 + \gamma_2 x_2 + \dots + \gamma_p x_p + \zeta$$
+
+* Indikatoren **bilden** das Konstrukt
+* **Nicht austauschbar** – ohne Einkommen ein anderes SES → Vollständigkeit entscheidend
+* Indikatoren **müssen nicht korrelieren** → Cronbachs $\alpha$ kein Gütekriterium
+* Residuum $\zeta$ auf **Konstrukt**ebene; Identifikation erst mit zusätzlichen Outcomes (MIMIC)
+:::
+::::
+
+## Measurement Invariance (MI)
+
+## Konfigurale Invarianz {.smaller}
+
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(125%, reflow: true, migroups(g => (
+  lam: (hl($1$), $lambda_2^#g$, $lambda_3^#g$),
+  alp: ($alpha_1^#g$, $alpha_2^#g$, $alpha_3^#g$),
+  the: ($theta_1^#g$, $theta_2^#g$, $theta_3^#g$),
+  psi: $psi^#g$, kappa: hl($0$))))
+```
+
+* **Gleiche Struktur** in allen Gruppen: gleiche Anzahl Faktoren, gleiche Zuordnung der Items zu den Faktoren – alle Parameter sonst **frei**
+* Identifikation je Gruppe (hier: Markervariable $\lambda_1 = 1$, latenter Mittelwert $= 0$)
+* Basismodell für alle weiteren Vergleiche; erlaubt noch **keinen** quantitativen Vergleich der latenten Variablen
+
+:::{.footer}
+:::
+## Metrische Invarianz {.smaller}
+
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(125%, reflow: true, migroups(g => (
+  lam: (hl($1$), hl($lambda_2$), hl($lambda_3$)),
+  alp: ($alpha_1^#g$, $alpha_2^#g$, $alpha_3^#g$),
+  the: ($theta_1^#g$, $theta_2^#g$, $theta_3^#g$),
+  psi: $psi^#g$, kappa: hl($0$))))
+```
+
+* Zusätzlich **gleiche Ladungen** $\lambda_i^A = \lambda_i^B$ („schwache“ Invarianz) → gleiche **Maßeinheit** der latenten Variablen
+* Erlaubt den Vergleich von latenten **Varianzen, Kovarianzen und Regressionsgewichten** zwischen Gruppen
+* Test gegen das konfigurale Modell, z. B. $\Delta\chi^2$ oder $\Delta CFI \geq -0{,}01$ (Chen, 2007)
+
+:::{.footer}
+:::
+
+## Skalare Invarianz {.smaller}
+
+```{typst}
+#import "/assets/sem-style.typ": *
+#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set text(font: "New Computer Modern", size: 10pt)
+#scale(125%, reflow: true, migroups(g => (
+  lam: (hl($1$), hl($lambda_2$), hl($lambda_3$)),
+  alp: (hl($alpha_1$), hl($alpha_2$), hl($alpha_3$)),
+  the: ($theta_1^#g$, $theta_2^#g$, $theta_3^#g$),
+  psi: $psi^#g$, kappa: if g == "A" { hl($0$) } else { $kappa^#g$ })))
+```
+
+* Zusätzlich **gleiche Intercepts** $\alpha_i^A = \alpha_i^B$ („starke“ Invarianz) → gleicher **Nullpunkt**; latente Mittelwertdifferenz $\kappa^B$ schätzbar
+* Erst jetzt sind **Mittelwertvergleiche** sinnvoll – auch von manifesten Skalenwerten
+* Verletzung = Item „leichter“ in einer Gruppe (uniformes DIF) → ggf. **partielle Invarianz**; strikte Invarianz fordert zusätzlich $\theta_i^A = \theta_i^B$
+:::{.footer}
+:::
+
+## Beispiel {.center}
+
+> Für ein kleines Beispiel siehe diesen Report

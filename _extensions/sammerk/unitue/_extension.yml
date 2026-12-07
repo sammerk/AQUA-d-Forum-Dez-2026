@@ -8,6 +8,7 @@ contributes:
       lang: de
       filters:
         - unitue-lang.lua
+        - unitue-footer.lua
       toc: true
       toc-location: left
       toc-title: " "
@@ -20,7 +21,7 @@ contributes:
       css: [style.css, webex.css]
       template-partials:
         - title-block.html
-      include-after-body: [footer.html, webex.js]
+      include-after-body: [webex.js]
       logo: ut-logo.png
     typst:
       lang: de
