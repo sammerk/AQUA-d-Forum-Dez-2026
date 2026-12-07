@@ -212,3 +212,9 @@ cfi_tab$"ΔCFI"   <- c(NA, diff(cfi_tab$CFI))
 cfi_tab$"ΔRMSEA" <- c(NA, diff(cfi_tab$RMSEA))
 kable(cfi_tab, digits = 3, row.names = FALSE)
 ```
+
+
+::: {.callout-note}
+## Hinweis zum KI-Einsatz
+Bei der Erstellung dieses Reports wurde generative KI genutzt. Alle Inhalte wurden vom Autor geprüft und überarbeitet; die Verantwortung für Richtigkeit wird vom Autor übernommen.
+:::

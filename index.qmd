@@ -556,3 +556,6 @@ $$\eta = \gamma_1 x_1 + \gamma_2 x_2 + \dots + \gamma_p x_p + \zeta$$
 ## Beispiel {.center}
 
 > Für ein kleines Beispiel siehe diesen [Report](messinvarianz-holzinger.html)
+
+## Hinweis zum KI-Einsatz {.smaller}
+Bei der Erstellung dieser Folien wurde generative KI genutzt. Alle Inhalte wurden vom Autor geprüft und überarbeitet; die Verantwortung für Richtigkeit wird vom Autor übernommen.
