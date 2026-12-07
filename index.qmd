@@ -10,7 +10,6 @@ execute:
 format:
   unitue-revealjs:
     # Alle folgenden Optionen sind optional
-    footer: "Prof. Dr. Samuel Merk · AQUA-d Forum Dezember 2026"
     embed-resources: true
     controls: true
     titel-qr: "https://sammerk.github.io/AQUA-d-Forum-Dez-2026/"   # QR-Code statt Titelbild
@@ -82,6 +81,7 @@ scale_fill_ut <- function(...) scale_fill_manual(values = unname(ut_palette), ..
 ::: {.column width="50%"}
 
 ```{typst}
+#| lightbox: true
 // Kugellager-Methode – Abbildung im Corporate Design der Universität Tübingen
 // Kompilieren: typst compile kugellager.typ   (keine externen Pakete nötig)
 
@@ -222,8 +222,10 @@ scale_fill_ut <- function(...) scale_fill_manual(values = unname(ut_palette), ..
 
 ## Wdh. messtheoretische Grundbegriffe
 ```{typst}
+#| lightbox: true
+//| classes: r-stretch
 #import "@preview/cloudy:0.2.0"
-#set page(width: 18cm, height: 9cm, margin: 0.4cm, fill: none)
+#set page(width: 18cm, height: 9cm, margin: 0cm, fill: none)
 #set text(font: ("Source Sans 3", "Source Sans Pro", "Liberation Sans", "DejaVu Sans"), fill: rgb(50, 65, 75))
 
 #align(center + horizon, cloudy.cloud((
@@ -240,6 +242,7 @@ scale_fill_ut <- function(...) scale_fill_manual(values = unname(ut_palette), ..
 
 ## Wdh. messtheoretische Grundbegriffe
 ```{typst}
+#| lightbox: true
 #set page(width: auto, height: auto, margin: 0.4cm, fill: none)
 #set text(font: ("Source Sans 3", "Source Sans Pro", "Liberation Sans", "DejaVu Sans"), fill: rgb(50, 65, 75))
 
@@ -282,8 +285,9 @@ $$Rel(Y_i) = \frac{Var(\tau_i)}{Var(Y_i)} = \frac{Var(\tau_i)}{Var(\tau_i) + Var
 :::
 ::: {.column width="40%"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(190%, reflow: true, decomp())
 ```
@@ -296,9 +300,10 @@ $$\tau_i = \alpha_i + \eta \quad\Rightarrow\quad Y_i = \alpha_i + \eta + \vareps
 
 ::: {style="width: 60%;"}
 ```{typst}
+#| lightbox: true
 
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(120%, reflow: true, grid(
   columns: 2, column-gutter: 1.5cm, align: horizon,
@@ -318,8 +323,9 @@ $$Y_i = \alpha_i + \eta + \varepsilon_i, \qquad Var(\varepsilon_i) = Var(\vareps
 
 :::{style="width: 70%;"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(140%, reflow: true, grid(
   columns: 2, column-gutter: 1.5cm, align: horizon,
@@ -339,8 +345,9 @@ $$Y_i = \eta + \varepsilon_i \quad (\alpha_i = \alpha_j) \quad\Rightarrow\quad E
 
 :::{style="width: 60%;"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(140%, reflow: true, grid(
   columns: 2, column-gutter: 1.5cm, align: horizon,
@@ -360,8 +367,9 @@ $$Y_i = \eta + \varepsilon_i, \qquad \alpha_i = \alpha_j, \qquad Var(\varepsilon
 
 :::{style="width: 60%;"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(140%, reflow: true, grid(
   columns: 2, column-gutter: 1.5cm, align: horizon,
@@ -389,8 +397,9 @@ $$\tau_i = \alpha_i + \lambda_i \cdot \eta \quad\Rightarrow\quad Y_i = \alpha_i 
 
 :::{style="width: 55%;"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(140%, reflow: true, grid(
   columns: 2, column-gutter: 1.5cm, align: horizon,
@@ -418,8 +427,9 @@ $$\tau_i = \alpha_i + \lambda_i \cdot \eta \quad\Rightarrow\quad Y_i = \alpha_i 
 :::: {.columns}
 ::: {.column width="55%"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(140%, reflow: true, hierarchy())
 ```
@@ -442,8 +452,9 @@ $$\tau_i = \alpha_i + \lambda_i \cdot \eta \quad\Rightarrow\quad Y_i = \alpha_i 
 :::: {.columns}
 ::: {.column width="58%"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(150%, reflow: true, reflective())
 ```
@@ -463,8 +474,9 @@ $$Y_i = \alpha_i + \lambda_i \, \eta + \varepsilon_i$$
 :::: {.columns}
 ::: {.column width="58%"}
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(150%, reflow: true, formative())
 ```
@@ -484,8 +496,9 @@ $$\eta = \gamma_1 x_1 + \gamma_2 x_2 + \dots + \gamma_p x_p + \zeta$$
 ## Konfigurale Invarianz {.smaller}
 
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(125%, reflow: true, migroups(g => (
   lam: (hl($1$), $lambda_2^#g$, $lambda_3^#g$),
@@ -498,13 +511,12 @@ $$\eta = \gamma_1 x_1 + \gamma_2 x_2 + \dots + \gamma_p x_p + \zeta$$
 * Identifikation je Gruppe (hier: Markervariable $\lambda_1 = 1$, latenter Mittelwert $= 0$)
 * Basismodell für alle weiteren Vergleiche; erlaubt noch **keinen** quantitativen Vergleich der latenten Variablen
 
-:::{.footer}
-:::
 ## Metrische Invarianz {.smaller}
 
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(125%, reflow: true, migroups(g => (
   lam: (hl($1$), hl($lambda_2$), hl($lambda_3$)),
@@ -517,14 +529,13 @@ $$\eta = \gamma_1 x_1 + \gamma_2 x_2 + \dots + \gamma_p x_p + \zeta$$
 * Erlaubt den Vergleich von latenten **Varianzen, Kovarianzen und Regressionsgewichten** zwischen Gruppen
 * Test gegen das konfigurale Modell, z. B. $\Delta\chi^2$ oder $\Delta CFI \geq -0{,}01$ (Chen, 2007)
 
-:::{.footer}
-:::
 
 ## Skalare Invarianz {.smaller}
 
 ```{typst}
+#| lightbox: true
 #import "/assets/sem-style.typ": *
-#set page(width: auto, height: auto, margin: 2mm, fill: none)
+#set page(width: auto, height: auto, margin: 2mm, fill: rgb(241, 242, 243))
 #set text(font: "New Computer Modern", size: 10pt)
 #scale(125%, reflow: true, migroups(g => (
   lam: (hl($1$), hl($lambda_2$), hl($lambda_3$)),
@@ -536,9 +547,12 @@ $$\eta = \gamma_1 x_1 + \gamma_2 x_2 + \dots + \gamma_p x_p + \zeta$$
 * Zusätzlich **gleiche Intercepts** $\alpha_i^A = \alpha_i^B$ („starke“ Invarianz) → gleicher **Nullpunkt**; latente Mittelwertdifferenz $\kappa^B$ schätzbar
 * Erst jetzt sind **Mittelwertvergleiche** sinnvoll – auch von manifesten Skalenwerten
 * Verletzung = Item „leichter“ in einer Gruppe (uniformes DIF) → ggf. **partielle Invarianz**; strikte Invarianz fordert zusätzlich $\theta_i^A = \theta_i^B$
-:::{.footer}
-:::
+
+## Bias durch Verletzung der MI {.smaller}
+
+[![Interaktive Simulation zur Messinvarianz (Screenshot)](assets/messinvarianz-interaktiv.png){width=100%}](Messinvarianz%20interaktiv.html){preview-link="true" target="_blank"}
+
 
 ## Beispiel {.center}
 
-> Für ein kleines Beispiel siehe diesen Report
+> Für ein kleines Beispiel siehe diesen [Report](messinvarianz-holzinger.html)

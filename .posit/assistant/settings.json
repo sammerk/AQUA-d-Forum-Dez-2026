@@ -6,7 +6,11 @@
       "head *": "allow",
       "cat *": "allow",
       "quarto render *": "allow",
-      "tail *": "allow"
+      "tail *": "allow",
+      "\"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome\" *": "allow",
+      "echo *": "allow",
+      "quarto *": "allow",
+      "grep *": "allow"
     },
     "read": {
       "*.qmd": "allow"
